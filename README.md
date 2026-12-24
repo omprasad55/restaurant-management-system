@@ -1,12 +1,12 @@
 # TableBite — Restaurant Ordering and Management
 
-TableBite is a single-restaurant, dine-in ordering system built with MongoDB, Express, React, and Node.js. Customers can browse a restaurant menu and place an order from their table; restaurant staff manage menu items and orders through a protected dashboard.
+## 1. Project name and description
 
-## Purpose
+TableBite is a single-restaurant, dine-in ordering and management system built with MongoDB, Express, React, and Node.js. It lets customers browse the menu and order from their table, while restaurant staff handle incoming orders in a protected dashboard.
 
-The project replaces paper menus and manual order taking with a mobile-friendly menu and a shared order queue. Customers do not need an account. The server verifies table and menu data and calculates order totals, while staff handle preparation and payment at the counter.
+The project aims to reduce reliance on paper menus and manual order taking. Customers can order as guests; the server verifies table and menu data and calculates order totals. Staff manage order progress, with payment handled at the counter.
 
-## Features
+## 2. Features and functionality
 
 ### Customer ordering
 - Open the menu by scanning a table QR code or entering a readable table token such as `Table#1`.
@@ -41,12 +41,37 @@ The project replaces paper menus and manual order taking with a mobile-friendly 
 
 Table tokens such as `Table#1` are intentionally easy to read and are **identifiers, not secrets**. Deactivating a table prevents new orders from being placed for it.
 
-## Technology
+## 3. Technologies used
 
 - **Client:** React, Vite, React Router, Tailwind CSS
 - **API:** Node.js, Express, Mongoose, Zod
 - **Database:** MongoDB (local or Atlas)
-- **Authentication:** Password hashing, signed sessions in secure cookies, and role-based authorization
+- **Authentication:** bcrypt password hashing, JWT sessions in HTTP-only cookies, and role-based authorization
+
+## 4. Application architecture
+
+The application is a modular monolith with a React single-page application, an Express REST API, and a MongoDB database.
+
+```text
+Customer or admin browser
+          |
+          v
+ React client (pages, state, API client)
+          |
+      JSON over HTTP
+          |
+          v
+ Express API (routes, middleware, controllers)
+          |
+       Services
+          |
+    Mongoose models
+          |
+          v
+       MongoDB
+```
+
+The client handles presentation, navigation, and temporary cart state. The server owns authoritative data and business rules such as table validation, availability, pricing, order status transitions, and authorization. See [the architecture documentation](docs/04-architecture.md) for module responsibilities and request flow.
 
 ## Prerequisites
 
@@ -61,7 +86,7 @@ node --version
 npm --version
 ```
 
-## Installation and configuration
+## 5. Setup and installation
 
 ### 1. Get the project
 
@@ -125,7 +150,7 @@ VITE_API_BASE_URL=http://localhost:5000/api/v1
 
 The same value is provided in [`client/.env.example`](client/.env.example). Client environment variables are visible to browsers; do not put passwords, JWT secrets, or other secrets there.
 
-## Run locally
+## 6. Run the application
 
 Run the API and client in separate terminals.
 
@@ -147,7 +172,7 @@ npm run dev
 
 Vite prints the client URL, normally `http://localhost:5173`.
 
-## How to use
+## 7. How to use
 
 1. Open the client and sign in at `/admin/login` with the credentials configured in `server/.env`.
 2. In **Categories**, create the categories used by your menu.
@@ -158,7 +183,7 @@ Vite prints the client URL, normally `http://localhost:5173`.
 
 The order workflow is `PENDING → ACCEPTED → PREPARING → READY → SERVED`, with cancellation permitted only for allowed transitions. Payment is recorded at the counter; no online payment gateway is included.
 
-## Useful commands
+### Useful commands
 
 Run backend unit tests from the repository root:
 
@@ -175,7 +200,7 @@ npm run build
 npm run lint
 ```
 
-## API overview
+### API overview
 
 The API is rooted at `/api/v1`.
 
@@ -190,6 +215,20 @@ The API is rooted at `/api/v1`.
 | Orders and staff | `/admin/orders`, `/admin/staff` |
 
 Admin endpoints require authentication and the appropriate role. See the API specification for request formats, full endpoint details, and error behavior.
+
+## 8. AI development experience — Code0
+
+Code0 was used as a development assistant to inspect the project and support implementation of the client and its customer and admin workflows. It was also used to review the application as a whole. The development work was organized into the following specific tasks:
+
+## 9. Specific Code0 development tasks
+
+1. **Inspect the backend:** Used Code0 to review the existing server structure and understand the backend.
+2. **Initialize the frontend:** Used Code0 to set up the React client and its initial application structure.
+3. **Build the customer experience:** Used Code0 while building the customer-facing menu, food details, and shopping cart.
+4. **Implement checkout:** Used Code0 while developing checkout and the order confirmation flow.
+5. **Build and review admin functionality:** Used Code0 for menu and category management and a complete application audit.
+
+Keep the Code0 activity log in [docs/14-code0-activity-log.md](docs/14-code0-activity-log.md) accurate with the prompts, changes, checks, and outcomes from your actual development sessions. Do not report checks or results that were not performed.
 
 ## Documentation
 
