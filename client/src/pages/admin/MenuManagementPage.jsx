@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Archive, Edit2 } from 'lucide-react';
 import {
   archiveMenuItem,
@@ -53,6 +53,27 @@ export function MenuManagementPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const menuGroups = useMemo(() => {
+    const groups = new Map();
+    for (const item of items) {
+      const categoryId = item.category?._id || 'uncategorized';
+      if (!groups.has(categoryId)) {
+        groups.set(categoryId, {
+          category: item.category || { _id: categoryId, name: 'Uncategorized', sortOrder: Number.MAX_SAFE_INTEGER },
+          items: [],
+        });
+      }
+      groups.get(categoryId).items.push(item);
+    }
+
+    return [...groups.values()].sort(
+      (a, b) =>
+        (a.category.sortOrder ?? Number.MAX_SAFE_INTEGER) -
+          (b.category.sortOrder ?? Number.MAX_SAFE_INTEGER) ||
+        a.category.name.localeCompare(b.category.name)
+    );
+  }, [items]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -119,7 +140,7 @@ export function MenuManagementPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search menu items..."
-          className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm sm:w-64"
         />
       </div>
 
@@ -127,18 +148,21 @@ export function MenuManagementPage() {
       {notice && <AlertBox type="success" message={notice} />}
 
       {isAdmin && (
-        <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-stone-200 p-4 space-y-3">
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white rounded-xl border border-stone-200 p-4 space-y-3"
+        >
           <h2 className="text-sm font-semibold text-stone-800">
             {editingId ? 'Edit Menu Item' : 'Add Menu Item'}
           </h2>
-          <div className="grid sm:grid-cols-3 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <input
               required
               minLength={2}
               placeholder="Item name *"
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
+              className="w-full min-w-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
             />
             <input
               required
@@ -148,13 +172,13 @@ export function MenuManagementPage() {
               placeholder="Price *"
               value={form.price}
               onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
+              className="w-full min-w-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
             />
             <select
               required
               value={form.categoryId}
               onChange={(e) => setForm((f) => ({ ...f, categoryId: e.target.value }))}
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
+              className="w-full min-w-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
             >
               <option value="">Select category *</option>
               {categories.map((c) => (
@@ -167,16 +191,16 @@ export function MenuManagementPage() {
               placeholder="Image URL (optional)"
               value={form.imageUrl}
               onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
+              className="w-full min-w-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
             />
             <input
               placeholder="Short description"
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm sm:col-span-2"
+              className="w-full min-w-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm sm:col-span-2"
             />
           </div>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="inline-flex items-center gap-2 text-xs text-stone-700">
               <input
                 type="checkbox"
@@ -209,71 +233,79 @@ export function MenuManagementPage() {
 
       {loading ? (
         <Spinner />
-      ) : items.length === 0 ? (
+      ) : menuGroups.length === 0 ? (
         <EmptyState title="No menu items found" description="Add categories and menu items above." />
       ) : (
-        <div className="bg-white rounded-xl border border-stone-200 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-xs text-stone-500 text-left">
-              <tr>
-                <th className="px-4 py-2.5">Item</th>
-                <th className="px-4 py-2.5">Category</th>
-                <th className="px-4 py-2.5">Price</th>
-                <th className="px-4 py-2.5">Availability</th>
-                {isAdmin && <th className="px-4 py-2.5 text-right">Actions</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100">
-              {items.map((item) => (
-                <tr key={item._id}>
-                  <td className="px-4 py-2.5 font-medium text-stone-900">{item.name}</td>
-                  <td className="px-4 py-2.5 text-stone-600">{item.category?.name || '—'}</td>
-                  <td className="px-4 py-2.5 font-medium">{formatCurrency(item.price)}</td>
-                  <td className="px-4 py-2.5">
-                    <button
-                      onClick={() => handleToggle(item)}
-                      className={`text-xs font-medium px-2.5 py-1 rounded-full border ${
-                        item.isAvailable
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-rose-50 text-rose-700 border-rose-200'
-                      }`}
-                    >
-                      {item.isAvailable ? 'Available' : 'Unavailable'}
-                    </button>
-                  </td>
-                  {isAdmin && (
-                    <td className="px-4 py-2.5 text-right space-x-1">
+        <div className="space-y-6">
+          {menuGroups.map(({ category, items: categoryItems }) => (
+            <section key={category._id} className="space-y-3">
+              <div className="flex items-center justify-between border-b border-stone-200 pb-2">
+                <h2 className="text-base font-semibold text-stone-800">{category.name}</h2>
+                <span className="text-xs text-stone-500">
+                  {categoryItems.length} {categoryItems.length === 1 ? 'item' : 'items'}
+                </span>
+              </div>
+              <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {categoryItems.map((item) => (
+                  <article
+                    key={item._id}
+                    className="min-w-0 space-y-3 rounded-xl border border-stone-200 bg-white p-4"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="break-words font-semibold text-stone-900">{item.name}</h3>
+                      {item.description && (
+                        <p className="mt-1 break-words text-xs text-stone-500">{item.description}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-stone-800">{formatCurrency(item.price)}</span>
                       <button
-                        onClick={() => {
-                          setEditingId(item._id);
-                          setForm({
-                            name: item.name,
-                            description: item.description || '',
-                            price: item.price,
-                            categoryId: item.category?._id || '',
-                            imageUrl: item.imageUrl || '',
-                            prepTimeMinutes: item.prepTimeMinutes || '',
-                            isAvailable: item.isAvailable,
-                          });
-                        }}
-                        className="p-1.5 rounded hover:bg-stone-100 text-stone-600"
-                        title="Edit"
+                        onClick={() => handleToggle(item)}
+                        className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
+                          item.isAvailable
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-rose-200 bg-rose-50 text-rose-700'
+                        }`}
                       >
-                        <Edit2 className="w-4 h-4" />
+                        {item.isAvailable ? 'Available' : 'Unavailable'}
                       </button>
-                      <button
-                        onClick={() => handleArchive(item)}
-                        className="p-1.5 rounded hover:bg-rose-50 text-rose-600"
-                        title="Archive"
-                      >
-                        <Archive className="w-4 h-4" />
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    </div>
+                    {isAdmin && (
+                      <div className="flex justify-end gap-1 border-t border-stone-100 pt-2">
+                        <button
+                          onClick={() => {
+                            setEditingId(item._id);
+                            setForm({
+                              name: item.name,
+                              description: item.description || '',
+                              price: item.price,
+                              categoryId: item.category?._id || '',
+                              imageUrl: item.imageUrl || '',
+                              prepTimeMinutes: item.prepTimeMinutes || '',
+                              isAvailable: item.isAvailable,
+                            });
+                          }}
+                          className="rounded p-1.5 text-stone-600 hover:bg-stone-100"
+                          title="Edit"
+                          aria-label={`Edit ${item.name}`}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleArchive(item)}
+                          className="rounded p-1.5 text-rose-600 hover:bg-rose-50"
+                          title="Archive"
+                          aria-label={`Archive ${item.name}`}
+                        >
+                          <Archive className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       )}
     </div>

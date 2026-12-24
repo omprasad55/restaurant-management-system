@@ -34,7 +34,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-stone-50 flex flex-col md:flex-row">
-      <aside className="md:w-60 bg-stone-900 text-stone-100 shrink-0 flex flex-col">
+      <aside className="sticky top-0 z-30 w-full bg-stone-900 text-stone-100 shrink-0 flex flex-col md:h-screen md:w-60 md:self-start">
         <div className="px-5 py-4 border-b border-stone-800 flex items-center justify-between">
           <Link to="/admin" className="text-lg font-bold tracking-tight text-amber-400">
             TableBite
@@ -44,14 +44,14 @@ export function AdminLayout() {
           </span>
         </div>
 
-        <nav className="flex md:flex-col overflow-x-auto p-2 gap-1 flex-1">
+        <nav className="grid grid-cols-2 sm:grid-cols-3 gap-1 p-2 md:flex md:flex-col">
           {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${
+                `flex min-w-0 items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${
                   isActive
                     ? 'bg-amber-600 text-white'
                     : 'text-stone-300 hover:bg-stone-800 hover:text-white'
@@ -79,7 +79,7 @@ export function AdminLayout() {
         </div>
       </aside>
 
-      <main className="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto">
+      <main className="min-w-0 flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto">
         <Outlet />
       </main>
     </div>
