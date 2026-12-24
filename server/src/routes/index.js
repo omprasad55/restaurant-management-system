@@ -8,13 +8,22 @@ import orderRoutes from './order.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import staffRoutes from './staff.routes.js';
 import { sendSuccess } from '../utils/response.js';
+import { isDBConnected } from '../config/db.js';
+import { env } from '../config/env.js';
 
 const router = Router();
 
 router.get('/health', (_req, res) => {
   sendSuccess(res, {
     message: 'TableBite API is running.',
-    data: { status: 'ok', timestamp: new Date().toISOString() },
+    data: {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      database: {
+        configured: Boolean(env.mongoUri),
+        connected: isDBConnected(),
+      },
+    },
   });
 });
 

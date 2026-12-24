@@ -61,6 +61,8 @@ export function errorHandler(err, _req, res, _next) {
 
   if (!env.isProduction) {
     console.error('[UNHANDLED ERROR]', err);
+  } else {
+    console.error('[UNHANDLED ERROR]', err?.name || 'Error', err?.message || 'Unknown error');
   }
 
   return sendError(res, {

@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import { env } from './config/env.js';
+import { connectDB } from './config/db.js';
 import apiRoutes from './routes/index.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -12,6 +13,8 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+  // Required behind Vercel / reverse proxies so express-rate-limit reads client IPs accurately
+  app.set('trust proxy', 1);
   app.use(helmet());
 
   const allowedOrigins = env.clientUrl
@@ -55,12 +58,27 @@ export function createApp() {
     );
   }
 
-  app.use('/api/v1', apiRoutes);
+  app.get('/', (_req, res) => {
+    res.json({ success: true, message: 'TableBite API is running.' });
+  });
 
   // Backwards-compatible health check
   app.get('/api/health', (_req, res) => {
     res.json({ success: true, message: 'TableBite API is running.' });
   });
+
+  // Lazily ensure MongoDB is connected on serverless environments for non-health API routes
+  app.use('/api/v1', async (req, _res, next) => {
+    if (req.path === '/health') return next();
+    try {
+      await connectDB();
+      return next();
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  app.use('/api/v1', apiRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
