@@ -18,7 +18,7 @@ A: Browser data can be changed. The server must use trusted database prices so a
 A: If an admin changes a menu item's name or price later, historical orders must still show what the customer ordered and paid/owed at that time.
 
 **Q: Is a QR code secure?**  
-A: A random token is difficult to guess, and the server checks whether the table is active. However, a QR can be photographed and shared, so it identifies a table but cannot prove physical presence.
+A: The readable table token is intentionally easy to guess and is only an identifier. The server checks whether the table is active, but a QR can be photographed and shared, so it cannot prove physical presence.
 
 **Q: Why do customers not need an account?**  
 A: Dine-in ordering can be faster with guest checkout. Only restaurant staff need accounts for protected management functions.
@@ -70,8 +70,8 @@ A: MVP uses pay-at-counter, one restaurant and basic order tracking. It does not
 
 ### QR token no longer works
 - Check table is active.
-- Confirm token hash lookup logic matches token generation.
-- If token was regenerated, old printed QR is intentionally invalid.
+- Confirm the token matches the table number, for example `Table#1`.
+- Confirm the QR URL uses the current client domain and table number.
 
 ## 15.4 Known limitations to disclose honestly
 - No payment gateway; payment is handled at the counter.

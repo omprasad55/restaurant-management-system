@@ -4,6 +4,8 @@ import { calculateOrderPricing, fromMinorUnits, toMinorUnits } from '../src/serv
 import { assertValidStatusTransition, getAllowedNextStatuses, isTerminalStatus } from '../src/services/order-status.service.js';
 import { createOpaqueToken, generateOrderNumber, hashToken } from '../src/utils/generateToken.js';
 import { getDayBoundsInTimezone } from '../src/utils/dateRange.js';
+import { buildQrUrl, formatTableToken, parseTableToken } from '../src/services/table.service.js';
+import { createOrderSchema } from '../src/validators/order.schemas.js';
 
 describe('Pricing service', () => {
   const burgerId = '665000000000000000000001';
@@ -134,6 +136,17 @@ describe('Order status transitions', () => {
 });
 
 describe('Token and date utilities', () => {
+  it('formats and parses readable table tokens', () => {
+    assert.equal(formatTableToken(1), 'Table#1');
+    assert.equal(parseTableToken('Table#2'), 2);
+    assert.equal(parseTableToken('table#9999'), 9999);
+    assert.equal(parseTableToken('Table#01'), null);
+    assert.equal(parseTableToken('not-a-table-token'), null);
+    assert.equal(createOrderSchema.shape.tableToken.parse('Table#1'), 'Table#1');
+    assert.throws(() => createOrderSchema.shape.tableToken.parse('Table#01'));
+    assert.match(buildQrUrl('Table#1'), /\/menu\/Table%231$/);
+  });
+
   it('creates unguessable opaque tokens matching their SHA-256 hash', () => {
     const t1 = createOpaqueToken(24);
     const t2 = createOpaqueToken(24);

@@ -158,7 +158,7 @@ Guard admin routes in the UI for navigation experience, but always enforce acces
 Cart state shape:
 ```js
 {
-  tableToken: "opaque-token",
+  tableToken: "Table#1",
   items: [
     {
       menuItemId: "mongo-id",

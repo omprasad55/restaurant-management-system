@@ -23,7 +23,7 @@ Errors: 404 invalid token; 410 inactive table; 500 server error.
 Request:
 ```json
 {
-  "tableToken": "opaque-qr-token",
+  "tableToken": "Table#1",
   "customer": {
     "name": "Aarav",
     "note": "Less spicy, please"
@@ -121,7 +121,7 @@ Create body:
 - `POST /admin/tables/:tableId/regenerate-qr`
 - `PATCH /admin/tables/:tableId/active`
 
-The QR response should contain the public URL and, if necessary, the raw token only at creation/regeneration time. Do not return stored token hashes.
+The response contains a public URL and a readable token such as `Table#1`. Refreshing a QR does not change the token or invalidate earlier QR copies; deactivate or renumber the table to stop its current token from resolving. Do not return stored token hashes.
 
 ## 8.7 Orders — admin/staff
 - `GET /admin/orders?status=PENDING&page=1&limit=20`

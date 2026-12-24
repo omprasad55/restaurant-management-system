@@ -39,11 +39,11 @@ Do not store a plain password. Do not expose `passwordHash` in JSON.
 |---|---|---|
 | `label` | String | e.g. Table 01 |
 | `tableNumber` | Number/String | Unique within restaurant |
-| `qrTokenHash` | String | Hash of random token; unique |
+| `qrTokenHash` | String | SHA-256 hash of the readable `Table#<number>` token; unique |
 | `isActive` | Boolean | Default true |
 | timestamps | Date | Mongoose timestamps |
 
-The QR contains the raw random token. Store its hash in the database; compare hashes on lookup. If this is too much for the first implementation, a random token stored directly can be used for a classroom demo, but it must be long, unguessable and never sequential. Hashing is preferred.
+The QR URL and manual-entry flow use the readable `Table#<number>` token. The database stores its hash, not the raw value. The service also continues resolving previously issued opaque QR tokens for existing tables until their number changes or a refreshed QR is issued.
 
 ## 7.4 Category collection
 | Field | Type | Rules |

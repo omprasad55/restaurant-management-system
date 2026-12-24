@@ -1,11 +1,20 @@
 import { Table } from '../models/Table.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
-import { createOpaqueToken, hashToken } from '../utils/generateToken.js';
+import { hashToken } from '../utils/generateToken.js';
+
+export function formatTableToken(tableNumber) {
+  return `Table#${tableNumber}`;
+}
+
+export function parseTableToken(token) {
+  const match = /^table#([1-9]\d{0,3})$/i.exec(token);
+  return match ? Number(match[1]) : null;
+}
 
 export function buildQrUrl(rawToken) {
   const base = env.clientUrl.replace(/\/+$/, '');
-  return `${base}/menu/${rawToken}`;
+  return `${base}/menu/${encodeURIComponent(rawToken)}`;
 }
 
 /**
@@ -13,12 +22,18 @@ export function buildQrUrl(rawToken) {
  * Throws 404 if unknown, 410 if deactivated.
  */
 export async function resolveActiveTableByToken(rawToken) {
-  if (!rawToken || typeof rawToken !== 'string' || rawToken.length < 16 || rawToken.length > 128) {
+  if (!rawToken || typeof rawToken !== 'string' || rawToken.length > 128) {
     throw new ApiError(404, 'This table link is unavailable.');
   }
 
-  const tokenHash = hashToken(rawToken);
-  const table = await Table.findOne({ qrTokenHash: tokenHash }).select('label tableNumber isActive');
+  const tableNumber = parseTableToken(rawToken);
+  let table;
+  if (tableNumber !== null) {
+    table = await Table.findOne({ tableNumber }).select('label tableNumber isActive');
+  } else if (rawToken.length >= 16) {
+    const tokenHash = hashToken(rawToken);
+    table = await Table.findOne({ qrTokenHash: tokenHash }).select('label tableNumber isActive');
+  }
 
   if (!table) {
     throw new ApiError(404, 'This table link is unavailable.');
@@ -32,11 +47,11 @@ export async function resolveActiveTableByToken(rawToken) {
 }
 
 export async function createTableWithQr({ label, tableNumber }) {
-  const { token, hash } = createOpaqueToken(24);
+  const token = formatTableToken(tableNumber);
   const table = await Table.create({
     label,
     tableNumber,
-    qrTokenHash: hash,
+    qrTokenHash: hashToken(token),
     isActive: true,
   });
 
@@ -53,8 +68,8 @@ export async function regenerateTableQr(tableId) {
     throw new ApiError(404, 'Table not found.');
   }
 
-  const { token, hash } = createOpaqueToken(24);
-  table.qrTokenHash = hash;
+  const token = formatTableToken(table.tableNumber);
+  table.qrTokenHash = hashToken(token);
   await table.save();
 
   return {

@@ -25,10 +25,10 @@ Suggested permissions:
 Every protected endpoint must enforce role checks on the server.
 
 ## 10.3 QR token safety
-- Generate tokens using Node `crypto.randomBytes`, not table numbers or predictable IDs.
-- Store a hash of the token if practical.
-- QR URL should not include admin credentials or database IDs as a security secret.
-- Deactivate or regenerate compromised QR tokens.
+- Table tokens are intentionally predictable (`Table#<number>`) so customers can type them.
+- Treat table tokens as public identifiers, not secrets or authorization credentials.
+- QR URLs must not include admin credentials or database IDs.
+- Deactivate a table to block its QR code and manual token entry; refreshing its QR does not invalidate copies of the same token.
 - Apply rate limiting to public endpoints.
 - A QR code is a table identifier, not proof that a person is physically at that table. Anyone who photographs the QR may use it. For real deployment, staff confirmation or short-lived table sessions may be needed.
 

@@ -32,10 +32,10 @@
 ## 3.3 Admin table/QR journey
 1. Admin opens Tables.
 2. Admin creates a table with a display label, e.g. `Table 04`.
-3. Server creates a random QR token.
+3. Server creates a readable token such as `Table#4`.
 4. Client requests/receives the QR URL and renders a QR image.
 5. Admin downloads or prints the QR.
-6. If a QR is lost or copied, admin regenerates token and deactivates the old token.
+6. Admin can refresh the QR image; its readable token remains the same. Deactivating the table blocks all QR copies and manual token entry.
 
 ## 3.4 Admin order journey
 1. Staff opens Orders.

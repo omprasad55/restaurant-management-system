@@ -8,12 +8,13 @@ Priority labels:
 ## 2.1 Customer application
 
 ### CF-01: QR entry (P0)
-- Every active table has a unique, unguessable public QR token.
+- Every active table has a public token in the readable form `Table#<number>` (for example, `Table#1`).
 - QR encodes a URL such as `https://restaurant.example/menu/<tableToken>`.
+- Customers can type the token manually instead of scanning the QR code.
 - Client reads the token from the route and requests table/menu context from the API.
 - Server checks token existence and `isActive`.
 - Invalid/disabled token shows a friendly “This table link is unavailable” page.
-- Do not expose MongoDB document IDs as the only QR security mechanism.
+- Table tokens identify tables and are not security credentials; do not rely on them to prove a customer's physical location.
 
 ### CF-02: Restaurant header (P0)
 Display restaurant name, logo, address/short location, opening hours and contact details if configured. Do not promise ordering availability outside configured service hours unless the restaurant explicitly allows it.
@@ -97,10 +98,10 @@ Define the date boundary using the restaurant's configured timezone. For MVP, do
 
 ### AF-05: Table management (P0)
 - Create table with a display number/name.
-- Generate a cryptographically random QR token.
+- Generate the readable token from the unique table number.
 - View/download/print QR code.
 - Activate/deactivate table.
-- Regenerate token if QR is compromised; old token must stop working.
+- Refresh/download the QR code when needed; since its token is the table number, previous QR copies remain valid until the table is deactivated or renumbered.
 - Do not permit duplicate active table numbers.
 
 ### AF-06: Order management (P0)

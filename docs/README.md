@@ -46,7 +46,7 @@ tablebite/
 5. **Polling/manual refresh:** The client refreshes order status periodically or when the customer opens the tracking view. Socket.IO is an optional later enhancement.
 6. **Server calculates prices:** The browser sends item IDs, quantities and selected options, never a trusted total. The server reloads menu prices and calculates the order amount.
 7. **Historical snapshots:** Each order stores the food name and unit price as they were when ordered.
-8. **Table identity:** QR codes contain opaque table tokens, not sequential table IDs. The server resolves and validates the token.
+8. **Table identity:** QR codes use readable tokens such as `Table#1`, which customers can also enter manually. These tokens identify tables but are not secrets.
 
 ## How to use this pack
 

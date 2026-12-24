@@ -141,10 +141,10 @@ async function run() {
     const label = `Table ${String(num).padStart(2, '0')}`;
     const existing = await Table.findOne({ tableNumber: num });
     if (existing) {
-      console.log(`- ${label} already exists (raw QR token is hashed & not stored).`);
+      console.log(`- ${label} already exists (token: Table#${num}).`);
     } else {
-      const { qrUrl } = await createTableWithQr({ label, tableNumber: num });
-      console.log(`- ${label} created -> ${qrUrl}`);
+      const { qrToken, qrUrl } = await createTableWithQr({ label, tableNumber: num });
+      console.log(`- ${label} created (token: ${qrToken}) -> ${qrUrl}`);
     }
   }
 

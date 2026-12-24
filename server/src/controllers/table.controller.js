@@ -2,7 +2,12 @@ import { Table } from '../models/Table.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/response.js';
-import { createTableWithQr, regenerateTableQr } from '../services/table.service.js';
+import {
+  createTableWithQr,
+  formatTableToken,
+  regenerateTableQr,
+} from '../services/table.service.js';
+import { hashToken } from '../utils/generateToken.js';
 
 export const listTables = asyncHandler(async (_req, res) => {
   const tables = await Table.find().sort({ tableNumber: 1 });
@@ -15,7 +20,7 @@ export const createTable = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, {
     statusCode: 201,
-    message: 'Table created. Save or print the QR code now — the raw token is shown only once.',
+    message: `Table created. Enter ${result.qrToken} manually or scan its QR code.`,
     data: result,
   });
 });
@@ -30,7 +35,10 @@ export const updateTable = asyncHandler(async (req, res) => {
   }
 
   if (updates.label !== undefined) table.label = updates.label;
-  if (updates.tableNumber !== undefined) table.tableNumber = updates.tableNumber;
+  if (updates.tableNumber !== undefined) {
+    table.tableNumber = updates.tableNumber;
+    table.qrTokenHash = hashToken(formatTableToken(updates.tableNumber));
+  }
 
   await table.save();
   return sendSuccess(res, { message: 'Table updated.', data: { table } });
@@ -60,7 +68,7 @@ export const regenerateQr = asyncHandler(async (req, res) => {
   const result = await regenerateTableQr(tableId);
 
   return sendSuccess(res, {
-    message: 'QR token regenerated. The previous QR code is now invalid.',
+    message: 'QR code refreshed. The table token remains the same.',
     data: result,
   });
 });

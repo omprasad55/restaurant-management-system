@@ -8,7 +8,12 @@ const selectedOptionInputSchema = z.object({
 });
 
 export const createOrderSchema = z.object({
-  tableToken: z.string().trim().min(16, 'Invalid table token.').max(128),
+  tableToken: z
+    .string()
+    .trim()
+    .min(1, 'Invalid table token.')
+    .max(128)
+    .refine((token) => /^table#[1-9]\d{0,3}$/i.test(token) || token.length >= 16, 'Invalid table token.'),
   customer: z.object({
     name: z.string().trim().min(2, 'Please enter your name (at least 2 characters).').max(60),
     note: z.string().trim().max(300).optional().default(''),
